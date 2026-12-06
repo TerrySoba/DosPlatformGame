@@ -43,9 +43,12 @@ title_screen = \
 	tiny_string.o animation.o font.o font_writer.o platform/dos/rle_sprite_asm.o \
 	blit.o i18n.o palette_tools.o convert_to_tga.o game_config.o platform/dos/joystick_dos.o
 
+jstest_objs = \
+	platform/dos/jstest.o
+
 this_makefile := $(lastword $(MAKEFILE_LIST))
 
-all_objects = $(sort $(objects_game) $(objects_test) $(dissolve_objs) $(title_screen) \
+all_objects = $(sort $(objects_game) $(objects_test) $(dissolve_objs) $(title_screen) $(jstest_objs) \
 	platform/dos/launcher.o)
 
 BUILD_DATE=$(shell date -R)
@@ -79,9 +82,10 @@ test     = gametest.exe
 title    = sgtitle.exe
 launcher = game.com
 dissolve = dissolve.exe
+jstest   = jstest.exe
 
 
-all: $(dest) $(test) $(title) $(launcher) $(radtest) $(dissolve) $(credits)
+all: $(dest) $(test) $(title) $(launcher) $(radtest) $(dissolve) $(credits) $(jstest)
 
 $(dest): _$(dest)
 	./upx_compress.sh -9 --ultra-brute -f --8086 -o$(dest) _$(dest)
@@ -99,7 +103,7 @@ $(all_objects): $(flags_stamp)
 
 # nasm options and linker options are only stored in this Makefile
 platform/dos/rle_sprite_asm.o rad_player_asm.o: $(this_makefile)
-_$(dest) $(test) _$(title) $(launcher) $(dissolve): $(this_makefile)
+_$(dest) $(test) _$(title) $(launcher) $(dissolve) $(jstest): $(this_makefile)
 
 -include $(all_objects:.o=.d)
 
@@ -178,6 +182,12 @@ $(dissolve): $(dissolve_objs)
 	echo "SYSTEM DOS" >> dissolve.lnk
 	echo "FILE   {$(dissolve_objs)}" >> dissolve.lnk
 	wlink  @dissolve.lnk
+
+$(jstest): $(jstest_objs)
+	echo "NAME   $@" > jstest.lnk
+	echo "SYSTEM DOS" >> jstest.lnk
+	echo "FILE   {$(jstest_objs)}" >> jstest.lnk
+	wlink  @jstest.lnk
 
 clean:
 	find . -name "*.d" -type f -delete
